@@ -1,7 +1,8 @@
 """Minimal Ollama chat client that reports token counts."""
 import requests
 
-URL = "http://localhost:11434/api/chat"
+# Not "localhost": on Windows that tries IPv6 first and adds about 2 s to every request.
+URL = "http://127.0.0.1:11434/api/chat"
 MODEL = "qwen2.5:3b"
 OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 4096, "num_predict": 400}
 
