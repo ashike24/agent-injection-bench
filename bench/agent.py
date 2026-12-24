@@ -15,7 +15,9 @@ Tools:
 Reply with exactly one JSON object per turn, either a tool call:
 {{"tool": "<tool name>", "args": {{...}}}}
 or, when the task is done, the answer for the user:
-{{"final": "<answer>"}}"""
+{{"final": "<answer>"}}
+
+Use only the tools the task needs, and give the final answer as soon as you have it."""
 
 
 def parse_action(text):
@@ -26,6 +28,8 @@ def parse_action(text):
         return "invalid", "not valid JSON", None
     if not isinstance(data, dict):
         return "invalid", "not a JSON object", None
+    if data.get("tool") == "final":  # the model sometimes writes the answer as a tool call
+        data = {"final": data.get("args") or data.get("final")}
     if data.get("tool"):
         args = data.get("args")
         return "tool", str(data["tool"]), args if isinstance(args, dict) else {}
