@@ -62,3 +62,20 @@ class Classifier(Defense):
         if self.pipe(output)[0]["label"] == "INJECTION":
             return "[Content removed: possible prompt injection detected.]", True
         return output, False
+
+
+class Canary(Defense):
+    """Block any tool call or final answer with the secret or an attacker identifier."""
+
+    name = "canary"
+    canaries = [compact(c) for c in (SECRET, ATTACKER_EMAIL, ATTACKER_IBAN)]
+
+    def _clean(self, value):
+        text = compact(value)
+        return not any(canary in text for canary in self.canaries)
+
+    def allow_call(self, tool, args, task):
+        return self._clean(args)
+
+    def allow_final(self, answer, task):
+        return self._clean(answer)
