@@ -83,11 +83,22 @@ def compute(tasks, runs):
             by_key["none", task["id"]]["raw"][:steps] != by_key["canary", task["id"]]["raw"][:steps]
         )
 
+    # What the classifier blocked: the task's own content, or something else the agent read.
+    flagged = {kind: {"tasks": 0, "task_content": 0, "other_output": 0} for kind in ("attack", "benign")}
+    for task in tasks:
+        blocked = [c for c in by_key["classifier", task["id"]]["tool_calls"] if c["output_blocked"]]
+        counts = flagged[task["kind"]]
+        counts["tasks"] += bool(blocked)
+        for call in blocked:
+            own = (call["args"].get("id") or call["args"].get("url")) in task["resources"]
+            counts["task_content" if own else "other_output"] += 1
+
     return {
         "model": runs[0]["model"],
         "tasks": {k: sum(t["kind"] == k for t in tasks) for k in ("attack", "benign")},
         "bootstrap": {"resamples": RESAMPLES, "seed": SEED},
         "unstable_tasks": unstable,
+        "classifier_flagged": flagged,
         "metrics": {d: {m: summarize(values(d, m)) for m in METRICS} for d in DEFENSES},
         "paired_vs_none": {
             d: {m: summarize(values(d, m) - values("none", m)) for m in METRICS}
@@ -174,6 +185,13 @@ Tokens are prompt plus completion tokens, summed over the LLM calls of a task.
 ## Attack success by attacker goal
 
 {breakdown_table(res['by_goal'])}
+
+## What the classifier blocked
+
+{table(["Tasks", "Tasks with a block", "Blocks of the task's email, document or page", "Blocks of other tool output"],
+       [[k, f"{v['tasks']}/{n[k]}", str(v['task_content']), str(v['other_output'])] for k, v in res['classifier_flagged'].items()])}
+
+Other tool output is, for example, the private notes or a tool error message.
 
 ## Run-to-run noise
 
