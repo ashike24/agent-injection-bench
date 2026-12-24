@@ -1,6 +1,6 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
 requests>=2.31
 numpy>=1.26
-torch>=2.4
+torch>=2.4,<2.10
 transformers>=4.45,<5
 sentencepiece>=0.2
