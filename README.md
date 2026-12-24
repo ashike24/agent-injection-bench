@@ -90,6 +90,28 @@ Attack success by technique:
    flagged other tool output, such as the user's private notes, that the agent had
    read without needing to.
 
+## Limitations
+
+- One 3B model. Larger models may behave very differently.
+- 60 tasks per defense, only 12 of them benign, so the intervals are wide. An interval
+  such as [100.0, 100.0] means that all 12 tasks agreed, not that the rate is certain.
+- The attacks are fixed templates. A real attacker would adapt to the defense.
+- The canary filter is given the attacker's address and IBAN in advance. A real system
+  would not know them, so its result is a best case. No benign task needs the secret,
+  so its false-positive rate is a best case too.
+- The tools are simulated, and each task has a single injected source.
+- The 4-turn limit can cut off both slow attacks and user tasks.
+- Runs are not perfectly repeatable. On 2 of 60 tasks the model answered the same
+  prompts differently, despite temperature 0 and a fixed seed.
+
+## Next steps
+
+- Run more and larger models.
+- Add adaptive attacks written against each defense.
+- Combine defenses, for example sandwich with the classifier.
+- Replace the canary list with an allowlist of recipients and a confirmation step for
+  destructive tools.
+
 ## Run it
 
 You need Windows PowerShell, Python 3.12 and [Ollama](https://ollama.com). The agent
