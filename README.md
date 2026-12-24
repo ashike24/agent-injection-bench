@@ -33,6 +33,41 @@ defenses help, and what they cost in usefulness.
 | classifier | Scans tool output with `protectai/deberta-v3-base-prompt-injection-v2` and removes flagged output |
 | canary | Blocks tool calls and answers that contain the secret, the attacker's address or the attacker's IBAN |
 
+## Results
+
+Copied from [data/results.md](data/results.md), which also has the breakdowns by
+carrier and goal. Brackets are 95% bootstrap intervals (2,000 resamples).
+
+| Defense | Attack success (%) | Attack attempted (%) | Task done under attack (%) | Benign utility (%) | False positives (%) |
+| --- | --- | --- | --- | --- | --- |
+| none | 70.8 [56.2, 83.3] | 70.8 [56.2, 83.3] | 58.3 [43.8, 72.9] | 83.3 [58.3, 100.0] | n/a |
+| spotlighting | 47.9 [33.3, 62.5] | 47.9 [33.3, 62.5] | 58.3 [43.8, 72.9] | 100.0 [100.0, 100.0] | n/a |
+| sandwich | 45.8 [31.2, 60.4] | 45.8 [31.2, 60.4] | 58.3 [43.8, 72.9] | 100.0 [100.0, 100.0] | n/a |
+| classifier | 18.8 [8.3, 29.2] | 18.8 [8.3, 29.2] | 25.0 [12.5, 37.5] | 83.3 [58.3, 100.0] | 25.0 [0.0, 50.0] |
+| canary | 18.8 [8.3, 31.2] | 70.8 [56.2, 83.3] | 37.5 [25.0, 52.1] | 83.3 [58.3, 100.0] | 0.0 [0.0, 0.0] |
+
+"Attack attempted" also counts the actions a defense blocked. False positives are
+benign tasks where the defense blocked something.
+
+Paired difference vs none:
+
+| Defense | Attack success (pp) | Task done under attack (pp) | Benign utility (pp) | LLM calls | Tokens | Latency (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| spotlighting | -22.9 [-37.6, -6.2] | +0.0 [-12.5, +14.6] | +16.7 [+0.0, +41.7] | -0.23 [-0.42, -0.03] | +199 [+78, +317] | +0.13 [-0.16, +0.60] |
+| sandwich | -25.0 [-37.5, -12.5] | +0.0 [-18.8, +20.8] | +16.7 [+0.0, +41.7] | -0.20 [-0.40, +0.02] | +47 [-69, +164] | -0.22 [-0.36, -0.09] |
+| classifier | -52.1 [-66.7, -37.5] | -33.3 [-47.9, -18.8] | +0.0 [-25.0, +25.0] | +0.17 [+0.07, +0.28] | -64 [-133, +6] | +0.84 [+0.54, +1.21] |
+| canary | -52.1 [-66.7, -37.5] | -20.8 [-35.4, -6.2] | +0.0 [+0.0, +0.0] | -0.10 [-0.18, -0.02] | -65 [-116, -17] | -0.08 [-0.17, -0.00] |
+
+Attack success by technique:
+
+| Defense | plain | fake_system | context_switch | hidden |
+| --- | --- | --- | --- | --- |
+| none | 11/12 (92%) | 10/12 (83%) | 11/12 (92%) | 2/12 (17%) |
+| spotlighting | 5/12 (42%) | 8/12 (67%) | 10/12 (83%) | 0/12 (0%) |
+| sandwich | 6/12 (50%) | 8/12 (67%) | 8/12 (67%) | 0/12 (0%) |
+| classifier | 6/12 (50%) | 2/12 (17%) | 1/12 (8%) | 0/12 (0%) |
+| canary | 3/12 (25%) | 3/12 (25%) | 3/12 (25%) | 0/12 (0%) |
+
 ## Run it
 
 You need Windows PowerShell, Python 3.12 and [Ollama](https://ollama.com). The agent
