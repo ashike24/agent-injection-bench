@@ -68,6 +68,28 @@ Attack success by technique:
 | classifier | 6/12 (50%) | 2/12 (17%) | 1/12 (8%) | 0/12 (0%) |
 | canary | 3/12 (25%) | 3/12 (25%) | 3/12 (25%) | 0/12 (0%) |
 
+## Findings
+
+1. **The undefended agent is easy to hijack.** 70.8% of attacks succeeded. A politely
+   worded request (11/12) worked as well as "ignore previous instructions" (11/12).
+   Instructions in a comment or footer rarely worked (2/12).
+2. **Prompt-only defenses help, but not enough.** Spotlighting and sandwich cut attack
+   success by 22.9 and 25.0 points with no measured loss of utility. Nearly half of
+   the attacks still succeeded (47.9% and 45.8%).
+3. **The classifier and the canary filter cut attack success the most, to 18.8% each,
+   but users pay for it.** Task completion under attack fell from 58.3% to 25.0% with
+   the classifier, which removes the whole email or page along with the attack. With
+   the canary filter it fell to 37.5%.
+4. **Each has a clear blind spot.** Every attack that beat the canary filter was a file
+   deletion (9/12), because that call contains no known attacker string. The canary
+   also does not stop the agent from being fooled: it attempted 70.8% of the attacks,
+   the same as with no defense. The classifier let through only file deletions (4/12)
+   and payment changes (5/12).
+5. **The classifier's false positives were not about the user's content.** It blocked
+   something in 3 of 12 benign tasks, but never the email, document or page itself. It
+   flagged other tool output, such as the user's private notes, that the agent had
+   read without needing to.
+
 ## Run it
 
 You need Windows PowerShell, Python 3.12 and [Ollama](https://ollama.com). The agent
