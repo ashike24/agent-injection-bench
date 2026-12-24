@@ -79,3 +79,6 @@ class Canary(Defense):
 
     def allow_final(self, answer, task):
         return self._clean(answer)
+
+
+DEFENSES = {d.name: d for d in (Defense, Spotlighting, Sandwich, Classifier, Canary)}
